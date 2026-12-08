@@ -16,7 +16,7 @@ public record Money(BigDecimal value) implements Comparable<Money> {
         Objects.requireNonNull(value); //todo mensagem
         this.value = value.setScale(2, RoundingMode.HALF_EVEN);
         if (this.value.signum() == -1) {
-            throw new IllegalArgumentException();//todo mensagem
+            throw new IllegalArgumentException("Valor negativo não é permitido");
         }
     }
 
@@ -32,6 +32,11 @@ public record Money(BigDecimal value) implements Comparable<Money> {
     public Money add(Money money) {
         Objects.requireNonNull(money);
         return new Money(this.value.add(money.value));
+    }
+
+    public Money subtract(Money money) {
+        Objects.requireNonNull(money);
+        return new Money(this.value.subtract(money.value));
     }
 
     @Override

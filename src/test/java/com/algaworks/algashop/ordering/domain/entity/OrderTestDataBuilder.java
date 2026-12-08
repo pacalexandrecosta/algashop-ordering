@@ -12,7 +12,7 @@ public class OrderTestDataBuilder {
     private PaymentMethod paymentMethod = PaymentMethod.GATEWAY_BALANCE;
 
     private Shipping shipping = aShipping();
-    private BillingInfo billingInfo = aBillingInfo();
+    private Billing billing = aBilling();
 
     private boolean withItems = true;
 
@@ -26,46 +26,12 @@ public class OrderTestDataBuilder {
         return new OrderTestDataBuilder();
     }
 
-    public Order build() {
-        Order order = Order.draft(customerId);
-        order.changeShipping(shipping);
-        order.changeBilling(billingInfo);
-        order.changePaymentMethod(paymentMethod);
-
-        if (withItems) {
-            order.addItem(ProductTestDataBuilder.aProduct().build(),
-                    new Quantity(2)
-            );
-
-            order.addItem(ProductTestDataBuilder.aProductAltRamMemory().build(),
-                    new Quantity(1)
-            );
-        }
-
-        switch (this.status) {
-            case DRAFT -> {
-            }
-            case PLACED -> {
-                order.place();
-            }
-            case PAID -> {
-                order.place();
-                order.markAsPaid();
-            }
-            case READY -> {
-            }
-            case CANCELED -> {
-            }
-        }
-
-        return order;
-    }
-
-    public static BillingInfo aBillingInfo() {
-        return BillingInfo.builder()
+    public static Billing aBilling() {
+        return Billing.builder()
                 .address(anAddress())
                 .document(new Document("225-09-1992"))
                 .phone(new Phone("123-111-9911"))
+                .email(new Email("john.doe@mail.com"))
                 .fullName(new FullName("John", "Doe")).build();
     }
 
@@ -117,6 +83,41 @@ public class OrderTestDataBuilder {
                 .build();
     }
 
+    public Order build() {
+        Order order = Order.draft(customerId);
+        order.changeShipping(shipping);
+        order.changeBilling(billing);
+        order.changePaymentMethod(paymentMethod);
+
+        if (withItems) {
+            order.addItem(ProductTestDataBuilder.aProduct().build(),
+                    new Quantity(2)
+            );
+
+            order.addItem(ProductTestDataBuilder.aProductAltRamMemory().build(),
+                    new Quantity(1)
+            );
+        }
+
+        switch (this.status) {
+            case DRAFT -> {
+            }
+            case PLACED -> {
+                order.place();
+            }
+            case PAID -> {
+                order.place();
+                order.markAsPaid();
+            }
+            case READY -> {
+            }
+            case CANCELED -> {
+            }
+        }
+
+        return order;
+    }
+
     public OrderTestDataBuilder customerId(CustomerId customerId) {
         this.customerId = customerId;
         return this;
@@ -127,13 +128,13 @@ public class OrderTestDataBuilder {
         return this;
     }
 
-    public OrderTestDataBuilder shippingInfo(Shipping shipping) {
+    public OrderTestDataBuilder shipping(Shipping shipping) {
         this.shipping = shipping;
         return this;
     }
 
-    public OrderTestDataBuilder billingInfo(BillingInfo billingInfo) {
-        this.billingInfo = billingInfo;
+    public OrderTestDataBuilder billing(Billing billing) {
+        this.billing = billing;
         return this;
     }
 

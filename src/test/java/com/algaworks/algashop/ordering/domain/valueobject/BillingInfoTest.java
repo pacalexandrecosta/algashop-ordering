@@ -19,13 +19,14 @@ class BillingInfoTest {
             .zipCode(new ZipCode("12345"))
             .complement(null)
             .build();
+    Email validEmail = new Email("john.doe@mail.com");
 
     @Test
     @DisplayName("Should reject null fullName")
     void given_null_full_name_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new BillingInfo(null, validDocument, validPhone, validAddress));
+                .isThrownBy(() -> new Billing(null, validDocument, validPhone, validEmail, validAddress));
     }
 
     @Test
@@ -33,7 +34,7 @@ class BillingInfoTest {
     void given_null_document_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new BillingInfo(validFullname, null, validPhone, validAddress));
+                .isThrownBy(() -> new Billing(validFullname, null, validPhone, validEmail, validAddress));
     }
 
     @Test
@@ -41,7 +42,15 @@ class BillingInfoTest {
     void given_null_phone_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new BillingInfo(validFullname, validDocument, null, validAddress));
+                .isThrownBy(() -> new Billing(validFullname, validDocument, null, validEmail, validAddress));
+    }
+
+    @Test
+    @DisplayName("Should reject null email")
+    void given_null_email_when_creating_should_throw_exception() {
+        Assertions
+                .assertThatExceptionOfType(NullPointerException.class)
+                .isThrownBy(() -> new Billing(validFullname, validDocument, validPhone, null, validAddress));
     }
 
     @Test
@@ -49,7 +58,7 @@ class BillingInfoTest {
     void given_null_address_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new BillingInfo(validFullname, validDocument, validPhone, null));
+                .isThrownBy(() -> new Billing(validFullname, validDocument, validPhone, validEmail, null));
     }
 
 }

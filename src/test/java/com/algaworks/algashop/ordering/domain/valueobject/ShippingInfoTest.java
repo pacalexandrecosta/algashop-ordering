@@ -5,11 +5,19 @@ import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+
 class ShippingInfoTest {
 
-    FullName validFullname = new FullName("John", "Doe");
-    Document validDocument = new Document("000-00-0000");
-    Phone validPhone = new Phone("000-000-0000");
+    Money validMoney = new Money("100");
+    LocalDate validExpectedDate = LocalDate.now();
+    Recipient validRecipient = Recipient
+            .builder()
+            .phone(new Phone(("111")))
+            .document(new Document("111"))
+            .fullName(new FullName("John", "Doe"))
+            .build();
+
     Address validAddress = Address.builder()
             .street("Bourbon Street")
             .number("Anonymized")
@@ -21,27 +29,27 @@ class ShippingInfoTest {
             .build();
 
     @Test
-    @DisplayName("Should reject null fullName")
-    void given_null_full_name_when_creating_should_throw_exception() {
+    @DisplayName("Should reject null cost")
+    void given_null_cost_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new Shipping(null, validDocument, validPhone, validAddress));
+                .isThrownBy(() -> new Shipping(null, validExpectedDate, validRecipient, validAddress));
     }
 
     @Test
-    @DisplayName("Should reject null document")
-    void given_null_document_when_creating_should_throw_exception() {
+    @DisplayName("Should reject null expected date")
+    void given_null_expectedDate_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new Shipping(validFullname, null, validPhone, validAddress));
+                .isThrownBy(() -> new Shipping(validMoney, null, validRecipient, validAddress));
     }
 
     @Test
-    @DisplayName("Should reject null phone")
-    void given_null_phone_when_creating_should_throw_exception() {
+    @DisplayName("Should reject null recipient")
+    void given_null_recipient_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new Shipping(validFullname, validDocument, null, validAddress));
+                .isThrownBy(() -> new Shipping(validMoney, validExpectedDate, null, validAddress));
     }
 
     @Test
@@ -49,7 +57,7 @@ class ShippingInfoTest {
     void given_null_address_when_creating_should_throw_exception() {
         Assertions
                 .assertThatExceptionOfType(NullPointerException.class)
-                .isThrownBy(() -> new Shipping(validFullname, validDocument, validPhone, null));
+                .isThrownBy(() -> new Shipping(validMoney, validExpectedDate, validRecipient, null));
     }
 
 }

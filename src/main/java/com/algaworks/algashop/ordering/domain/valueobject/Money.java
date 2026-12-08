@@ -6,8 +6,6 @@ import java.util.Objects;
 
 public record Money(BigDecimal value) implements Comparable<Money> {
 
-    private static final RoundingMode roundingMode = RoundingMode.HALF_EVEN;
-
     public static final Money ZERO = new Money(BigDecimal.ZERO);
 
     public Money(String value) {
@@ -16,7 +14,7 @@ public record Money(BigDecimal value) implements Comparable<Money> {
 
     public Money(BigDecimal value) {
         Objects.requireNonNull(value); //todo mensagem
-        this.value = value.setScale(2, roundingMode);
+        this.value = value.setScale(2, RoundingMode.HALF_EVEN);
         if (this.value.signum() == -1) {
             throw new IllegalArgumentException();//todo mensagem
         }
@@ -47,6 +45,11 @@ public record Money(BigDecimal value) implements Comparable<Money> {
     }
 
     public Money divide(Money o) {
-        return new Money(this.value.divide(o.value, roundingMode));
+        Objects.requireNonNull(o);
+        if (o.value.signum() == 0) {
+            throw new IllegalArgumentException("Cant divide by zero");
+
+        }
+        return new Money(this.value.divide(o.value, RoundingMode.HALF_EVEN));
     }
 }

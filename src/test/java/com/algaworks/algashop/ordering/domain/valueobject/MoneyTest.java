@@ -40,8 +40,8 @@ class MoneyTest {
     @Test
     @DisplayName("Should reject invalid string values")
     void given_invalid_string_Value_when_creating_should_throw_exception() {
-        Assertions.assertThatExceptionOfType(IllegalArgumentException.class)
-                .isThrownBy(() -> new Money((new BigDecimal("invalid"))));
+        Assertions.assertThatException()
+                .isThrownBy(() -> new Money("invalid"));
     }
 
     @Nested

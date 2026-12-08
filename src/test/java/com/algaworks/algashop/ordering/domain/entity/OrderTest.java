@@ -1,5 +1,6 @@
 package com.algaworks.algashop.ordering.domain.entity;
 
+import com.algaworks.algashop.ordering.domain.exception.OrderCannotBeEditedException;
 import com.algaworks.algashop.ordering.domain.exception.OrderInvalidShippingDeliveryDateException;
 import com.algaworks.algashop.ordering.domain.exception.OrderStatusCannotBeChangedException;
 import com.algaworks.algashop.ordering.domain.exception.ProductOutOfStockException;
@@ -9,11 +10,21 @@ import com.algaworks.algashop.ordering.domain.valueobject.id.ProductId;
 import org.assertj.core.api.Assertions;
 import org.assertj.core.api.ThrowableAssert;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Set;
+import java.util.stream.Stream;
 
 class OrderTest {
+
+    private static Stream<Arguments> invalidStatuses() {
+        var forbiddenStatues = Arrays.stream(OrderStatus.values()).filter(s -> !OrderStatus.DRAFT.equals(s));
+        return forbiddenStatues.map(Arguments::of);
+    }
 
     @Test
     public void shouldGenerateDraftOrder() {
@@ -184,4 +195,51 @@ class OrderTest {
         Assertions.assertThatExceptionOfType(ProductOutOfStockException.class).isThrownBy(addItemTask);
     }
 
+    @ParameterizedTest
+    @MethodSource("invalidStatuses")
+    public void given_order_not_draft_when_try_change_billing_should_not_allow(OrderStatus orderStatus) {
+        Order order =
+                OrderTestDataBuilder.anOrder().status(orderStatus).build();
+        Billing billing = OrderTestDataBuilder.aBilling();
+        Assertions.assertThatExceptionOfType(OrderCannotBeEditedException.class)
+                .isThrownBy(() -> order.changeBilling(billing));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidStatuses")
+    public void given_order_not_draft_when_try_change_shipping_should_not_allow(OrderStatus orderStatus) {
+        Order order =
+                OrderTestDataBuilder.anOrder().status(orderStatus).build();
+        Shipping shipping = OrderTestDataBuilder.aShipping();
+        Assertions.assertThatExceptionOfType(OrderCannotBeEditedException.class)
+                .isThrownBy(() -> order.changeShipping(shipping));
+    }
+
+
+    @ParameterizedTest
+    @MethodSource("invalidStatuses")
+    public void given_order_not_draft_when_try_add_item_should_not_allow(OrderStatus orderStatus) {
+        Order order =
+                OrderTestDataBuilder.anOrder().status(orderStatus).build();
+        Product product = ProductTestDataBuilder.aProduct().build();
+        Quantity quantity = new Quantity(1);
+
+        Assertions.assertThatExceptionOfType(OrderCannotBeEditedException.class)
+                .isThrownBy(() -> order.addItem(product, quantity));
+    }
+
+    @ParameterizedTest
+    @MethodSource("invalidStatuses")
+    public void given_order_not_draft_when_try_change_item_quantity_should_not_allow(OrderStatus orderStatus) {
+        Order order =
+                OrderTestDataBuilder.anOrder().status(orderStatus).build();
+        OrderItem orderItem = order.items().iterator().next();
+        Quantity quantity = new Quantity(10);
+
+
+        Assertions.assertThatThrownBy(
+                        () -> order.changeItemQuantity(orderItem.id(), quantity))
+                .isInstanceOf(OrderCannotBeEditedException.class);
+    }
 }
+

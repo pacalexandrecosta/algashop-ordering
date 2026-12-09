@@ -31,5 +31,17 @@ public class ErrorMessages {
     public static final String ERROR_ORDER_DOES_NOT_CONTAIN_ITEM
             = "Order %s does not contain item %s";
 
+    public static final String ERROR_QUANTITY_ITEM_SHOULD_BE_POSITIVE
+            = "Quantity of product %s should be positive";
+
+    public static final String ERROR_INVALID_PRODUCT_SHOPPING_CART
+            = "Shopping cart item %s has different product: %s";
+
+    public static final String ERROR_PRODUCT_DOES_NOT_EXIST_IN_SHOPPING_CART
+            = "Product  %s does not exist in shopping cart %s";
+
+    public static final String ERROR_ITEM_DOES_NOT_EXIST_IN_SHOPPING_CART
+            = "Item  %s does not exist in shopping cart %s";
+
     public static final String ERROR_PRODUCT_IS_OUT_OF_STOCK = "Product %s is out of stock";
 }

@@ -1,0 +1,60 @@
+package com.algaworks.algashop.ordering.domain.model.valueobject;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.Objects;
+
+public record Money(BigDecimal value) implements Comparable<Money> {
+
+    public static final Money ZERO = new Money(BigDecimal.ZERO);
+
+    public Money(String value) {
+        this(new BigDecimal(value));
+    }
+
+    public Money(BigDecimal value) {
+        Objects.requireNonNull(value); //todo mensagem
+        this.value = value.setScale(2, RoundingMode.HALF_EVEN);
+        if (this.value.signum() == -1) {
+            throw new IllegalArgumentException("Valor negativo não é permitido");
+        }
+    }
+
+    public Money multiply(Quantity quantity) {
+        Objects.requireNonNull(quantity);
+        if (quantity.value() < 1) {
+            throw new IllegalArgumentException();
+        }
+        BigDecimal multiplied = this.value.multiply(new BigDecimal(quantity.value()));
+        return new Money(multiplied);
+    }
+
+    public Money add(Money money) {
+        Objects.requireNonNull(money);
+        return new Money(this.value.add(money.value));
+    }
+
+    public Money subtract(Money money) {
+        Objects.requireNonNull(money);
+        return new Money(this.value.subtract(money.value));
+    }
+
+    @Override
+    public String toString() {
+        return value.toString();
+    }
+
+    @Override
+    public int compareTo(Money o) {
+        return this.value.compareTo(o.value);
+    }
+
+    public Money divide(Money o) {
+        Objects.requireNonNull(o);
+        if (o.value.signum() == 0) {
+            throw new IllegalArgumentException("Cant divide by zero");
+
+        }
+        return new Money(this.value.divide(o.value, RoundingMode.HALF_EVEN));
+    }
+}

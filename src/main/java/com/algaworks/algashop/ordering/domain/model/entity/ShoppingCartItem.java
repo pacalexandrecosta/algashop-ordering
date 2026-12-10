@@ -13,7 +13,7 @@ import lombok.Builder;
 
 import java.util.Objects;
 
-public class ShoppingCartItem {
+public class ShoppingCartItem implements AggregateRoot<ShoppingCartItemId> {
     private ShoppingCartItemId id;
     private ShoppingCartId shoppingCartId;
     private ProductId productId;
